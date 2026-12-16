@@ -1,0 +1,19 @@
+# Frontend para Kubernetes: build React + NGINX servindo estáticos e proxy da API.
+# REACT_APP_BACKEND_URL vazio => fetch relativo (mesmo origin via NGINX).
+ARG NODE_VERSION=18
+FROM node:${NODE_VERSION}-alpine AS build
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+ARG REACT_APP_BACKEND_URL=
+ENV REACT_APP_BACKEND_URL=${REACT_APP_BACKEND_URL}
+RUN npm run build
+
+FROM nginx:1.27-alpine
+COPY --from=build /app/build /usr/share/nginx/html
+COPY nginx-k8s.conf /etc/nginx/nginx.conf
+EXPOSE 80
+HEALTHCHECK --interval=10s --timeout=3s --retries=5 \
+  CMD wget -qO- http://127.0.0.1/health || exit 1

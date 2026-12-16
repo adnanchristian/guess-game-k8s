@@ -1,0 +1,55 @@
+# Obrigatório: seu usuário do Docker Hub (imagens já publicadas).
+dockerHubUser: "adnanchristian"
+
+image:
+  backend:
+    repository: guess-game-backend
+    tag: "1.0.0"
+    pullPolicy: Always
+  frontend:
+    repository: guess-game-frontend
+    tag: "1.0.0"
+    pullPolicy: Always
+  postgres:
+    repository: postgres
+    tag: "16-alpine"
+    pullPolicy: IfNotPresent
+
+namespace: guess-game
+
+postgres:
+  user: postgres
+  password: secretpass
+  database: postgres
+  storage: 1Gi
+
+backend:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 50
+
+frontend:
+  replicas: 1
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 30080
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
